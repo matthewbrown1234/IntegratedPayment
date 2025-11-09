@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nats-job
+spec:
+  template:
+    metadata:
+      name: nats-pod
+    spec:
+      containers:
+        - name: nats-container
+          image: nats:latest  # Assuming a NATS Docker image is available
+          command: ["/bin/sh"]
+          args: ["-c", "nats consumer add pos-payment-stream payment-consumer --ack explicit --pull --deliver all --user pos_user --pass pos -s nats://op-nats"]  # Adjust the command based on your NATS server setup
+      restartPolicy: Never
+  backoffLimit: 4
+#nats consumer add ORDERS NEW --filter ORDERS.received --ack explicit --pull --deliver all --max-deliver=-1 --sample 100

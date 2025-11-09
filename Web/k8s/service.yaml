@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: integrated-payment-service
+spec:
+  selector:
+    app: integrated-payment
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: http
+      nodePort: 30080
+      name: integrated-payment-service-http
+    - protocol: TCP
+      port: 5005
+      targetPort: debugger
+      nodePort: 45005
+      name: integrated-payment-service-debugger
+  type: NodePort

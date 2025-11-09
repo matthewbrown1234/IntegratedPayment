@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: integrated-payment
+  labels:
+    app: integrated-payment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: integrated-payment
+  template:
+    metadata:
+      name: integrated-payment
+      labels:
+        app: integrated-payment
+    spec:
+      containers:
+        - name: integrated-payment
+          image: integrated-payment
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+            - containerPort: 443
+              name: https
+            - containerPort: 5005
+              name: debugger
+      restartPolicy: Always
+      initContainers:
+        - name: init-database
+          image: postgres:14
+          command:
+            - bash
+            - '-c'
+            - |
+              until pg_isready -h $DB_HOST -p $DB_PORT; do
+                echo "Waiting for PostgreSQL to be ready..."
+                sleep 5
+              done
+              if ! psql -h $DB_HOST -p $DB_PORT -U $POSTGRES_USER -lqt | cut -d \| -f 1 | grep -qw $POSTGRES_DB; then
+                echo "Creating database $POSTGRES_DB..." &&
+                createdb -h $DB_HOST -p $DB_PORT -U $POSTGRES_USER $POSTGRES_DB &&
+                echo "success"
+              fi
